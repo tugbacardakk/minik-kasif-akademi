@@ -454,7 +454,14 @@ if (!hasFirebaseConfig) {
       }).catch((error) => {
         console.error(error);
         setFormsEnabled(false);
-        setMessage("Anonim giriş açılamadı. Firebase Authentication ayarlarında Anonymous girişini etkinleştir.", "is-error");
+        const code = error?.code || "auth/unknown-error";
+        const details = {
+          "auth/operation-not-allowed": "Firebase Authentication içinde Anonymous sağlayıcısını kontrol et.",
+          "auth/unauthorized-domain": "Sitenin kullandığı alan adını Authorized domains listesine ekle.",
+          "auth/api-key-not-valid": "firebase-config.js içindeki apiKey değerini Firebase web yapılandırmasıyla karşılaştır.",
+          "auth/network-request-failed": "Bağlantıyı ve tarayıcı engelleyicilerini kontrol et."
+        };
+        setMessage(`Firebase giriş hatası: ${code}. ${details[code] || "Firebase yapılandırmasını kontrol et."}`, "is-error");
       });
     }
   } catch (error) {

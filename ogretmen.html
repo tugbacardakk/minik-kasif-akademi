@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff9e9">
   <title>Öğretmen Paneli | Minik Kaşif Akademi</title>
-  <link rel="icon" type="image/png" href="favicon.png?v=2">
-  <link rel="apple-touch-icon" href="favicon.png?v=2">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="icon" type="image/png" href="favicon.png?v=3">
+  <link rel="apple-touch-icon" href="favicon.png?v=3">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-page="teacher">
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html#baslangic" aria-label="Minik Kaşif Akademi ana sayfa">
-        <span class="brand-mark" aria-hidden="true">✦</span><span>Minik Kaşif <small>AKADEMİ</small></span>
+        <img class="brand-logo" src="favicon.png?v=3" alt=""><span class="brand-copy"><b>Minik Kaşif</b><small>AKADEMİ</small><em class="brand-owner">Fatma Nur Çardak</em></span>
       </a>
       <a class="teacher-back-link" href="index.html#yarisma">Öğrenci yarışma sayfasına dön</a>
     </div>
@@ -30,7 +30,7 @@
         <article class="competition-card teacher-login-card" id="teacher-login-card">
           <div class="competition-card-icon" aria-hidden="true">🧑‍🏫</div>
           <h2>Öğretmen girişi</h2>
-          <p>Ablanın öğretmen e-postası ve Firebase hesabı parolasıyla giriş yap.</p>
+          <p>Yetkili öğretmen e-postası ve Firebase hesabı parolasıyla giriş yap.</p>
           <form class="competition-form" id="teacher-login-form">
             <label for="teacher-email">E-posta</label>
             <input id="teacher-email" type="email" autocomplete="username" placeholder="öğretmen e-postası" required>
@@ -69,6 +69,14 @@
               </div>
             </div>
           </article>
+          <section class="competition-card teacher-notes-card" aria-labelledby="teacher-notes-title">
+            <div class="teacher-notes-heading">
+              <div><h3 id="teacher-notes-title">Öğretmene gelen notlar</h3><p>Öğrencilerin gönderdiği notlar burada görünür.</p></div>
+              <span aria-hidden="true">✉️</span>
+            </div>
+            <p class="teacher-message-status" id="teacher-message-status" role="status" aria-live="polite">Notlar yükleniyor…</p>
+            <div class="teacher-message-list" id="teacher-message-list"></div>
+          </section>
         </div>
 
         <p class="competition-message" id="competition-message" role="status" aria-live="polite">Öğretmen girişi bekleniyor.</p>
@@ -94,7 +102,7 @@
     </section>
   </main>
 
-  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html#baslangic"><span class="brand-mark" aria-hidden="true">✦</span><span>Minik Kaşif <small>AKADEMİ</small></span></a><p>Öğretmen paneli</p><a class="back-top" href="index.html#yarisma">Yarışma sayfasına dön</a></div></footer>
-  <script type="module" src="competition.js?v=4"></script>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html#baslangic"><img class="brand-logo" src="favicon.png?v=3" alt=""><span class="brand-copy"><b>Minik Kaşif</b><small>AKADEMİ</small><em class="brand-owner">Fatma Nur Çardak</em></span></a><p>Öğretmen paneli</p><a class="back-top" href="index.html#yarisma">Yarışma sayfasına dön</a></div></footer>
+  <script type="module" src="competition.js?v=5"></script>
 </body>
 </html>

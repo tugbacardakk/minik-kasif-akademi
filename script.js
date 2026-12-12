@@ -1,5 +1,4 @@
 (() => {
-  const TEACHER_EMAIL = ""; // Gerçek öğretmen e-posta adresi eklenince mesaj taslağı açılır.
   const gradeButtons = [...document.querySelectorAll(".grade-button")];
   const starCount = document.getElementById("star-count");
   const mathQuestion = document.getElementById("math-question");
@@ -292,22 +291,8 @@
   const messageForm = document.getElementById("teacher-message-form");
   const messageInput = document.getElementById("teacher-message");
   const messageCount = document.getElementById("message-count");
-  const messageFeedback = document.getElementById("message-feedback");
   messageInput.addEventListener("input", () => {
     messageCount.textContent = `${messageInput.value.length} / 500`;
-  });
-  messageForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const message = messageInput.value.trim();
-    if (!message) return;
-    if (!TEACHER_EMAIL || !TEACHER_EMAIL.includes("@")) {
-      messageFeedback.textContent = "Gönderim için script.js içindeki TEACHER_EMAIL alanına öğretmenin adresi eklenmeli.";
-      return;
-    }
-    const subject = encodeURIComponent("Minik Kaşif Akademi - öğrenci notu");
-    const body = encodeURIComponent(message);
-    window.location.href = `mailto:${TEACHER_EMAIL}?subject=${subject}&body=${body}`;
-    messageFeedback.textContent = "E-posta taslağı açıldı. Göndermek için e-posta uygulamasındaki Gönder düğmesine bas.";
   });
 
   newMathQuestion();

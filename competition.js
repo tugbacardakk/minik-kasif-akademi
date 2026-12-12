@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-import { firebaseConfig } from "./firebase-config.js?v=4";
+import { getDatabase, ref, get, set, update, remove, onValue, push } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import { firebaseConfig } from "./firebase-config.js?v=5";
 
 const questions = [
   { id: "g1-1", grade: 1, topic: "Matematik · Sayılar", text: "Keşif haritasında 8 yıldız vardı. 7 yıldız daha çizildi. Kaç yıldız oldu?", options: ["14", "15", "16"], answer: 1, explain: "8 + 7 = 15." },
@@ -53,6 +53,13 @@ const teacherPage = document.body.dataset.page === "teacher";
 const teacherLoginForm = $("teacher-login-form");
 const teacherLoginCard = $("teacher-login-card");
 const teacherDashboard = $("teacher-dashboard");
+const noteForm = $("teacher-message-form");
+const noteInput = $("teacher-message");
+const noteCount = $("message-count");
+const noteFeedback = $("message-feedback");
+const noteSubmit = noteForm?.querySelector("button[type='submit']");
+const teacherNotes = $("teacher-message-list");
+const teacherNotesStatus = $("teacher-message-status");
 const message = $("competition-message");
 const livePanel = $("competition-live");
 const hostPanel = $("host-room-panel");
@@ -68,6 +75,7 @@ let activeRoomRef = null;
 let currentRoom = null;
 let isHost = false;
 let unsubscribeRoom = null;
+let unsubscribeMessages = null;
 let answerPending = false;
 
 function setMessage(text, type = "") {
@@ -81,6 +89,99 @@ function setFormsEnabled(enabled) {
   const joinButton = joinForm?.querySelector("button[type='submit']");
   if (createButton) createButton.disabled = !enabled;
   if (joinButton) joinButton.disabled = !enabled;
+}
+
+function setNoteFormEnabled(enabled) {
+  if (noteSubmit) noteSubmit.disabled = !enabled;
+}
+
+function setTeacherNotesStatus(text, type = "") {
+  if (!teacherNotesStatus) return;
+  teacherNotesStatus.textContent = text;
+  teacherNotesStatus.classList.remove("is-error", "is-success");
+  if (type) teacherNotesStatus.classList.add(type);
+}
+
+function renderTeacherNotes(snapshot) {
+  if (!teacherNotes) return;
+  teacherNotes.replaceChildren();
+  const entries = Object.entries(snapshot.val() || {}).sort((a, b) => (Number(b[1]?.createdAt) || 0) - (Number(a[1]?.createdAt) || 0));
+  if (!entries.length) {
+    setTeacherNotesStatus("Henüz öğrenci notu yok.");
+    return;
+  }
+  setTeacherNotesStatus(`${entries.length} not listelendi. En yeni not en üstte.`);
+  const dateFormatter = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short" });
+  for (const [id, note] of entries) {
+    if (typeof note?.text !== "string") continue;
+    const card = document.createElement("article");
+    card.className = "teacher-message-item";
+    const header = document.createElement("div");
+    header.className = "teacher-message-item-header";
+    const date = document.createElement("time");
+    const timestamp = Number(note.createdAt);
+    if (Number.isFinite(timestamp) && timestamp > 0) {
+      date.dateTime = new Date(timestamp).toISOString();
+      date.textContent = dateFormatter.format(timestamp);
+    } else {
+      date.textContent = "Tarih bilgisi yok";
+    }
+    const removeButton = document.createElement("button");
+    removeButton.className = "room-link-button teacher-note-delete";
+    removeButton.type = "button";
+    removeButton.textContent = "Sil";
+    removeButton.setAttribute("aria-label", "Bu öğrenci notunu sil");
+    removeButton.addEventListener("click", async () => {
+      removeButton.disabled = true;
+      try {
+        await remove(ref(database, `messages/${id}`));
+      } catch (error) {
+        console.error(error);
+        setTeacherNotesStatus("Not silinemedi. Firebase kurallarını kontrol et.", "is-error");
+        removeButton.disabled = false;
+      }
+    });
+    const text = document.createElement("p");
+    text.className = "teacher-message-text";
+    text.textContent = note.text;
+    header.append(date, removeButton);
+    card.append(header, text);
+    teacherNotes.append(card);
+  }
+}
+
+function subscribeToTeacherMessages() {
+  if (!teacherNotes || !database || user?.email?.toLowerCase() !== teacherEmail) return;
+  if (unsubscribeMessages) unsubscribeMessages();
+  setTeacherNotesStatus("Notlar yükleniyor…");
+  unsubscribeMessages = onValue(ref(database, "messages"), renderTeacherNotes, (error) => {
+    console.error(error);
+    setTeacherNotesStatus("Notlar alınamadı. Firebase Realtime Database kurallarını kontrol et.", "is-error");
+  });
+}
+
+async function submitTeacherNote(event) {
+  event.preventDefault();
+  const text = noteInput.value.trim();
+  if (!text) return;
+  if (!user?.isAnonymous) {
+    noteFeedback.textContent = "Not göndermek için bağlantının kurulmasını bekle.";
+    return;
+  }
+  setNoteFormEnabled(false);
+  noteFeedback.textContent = "Not gönderiliyor…";
+  try {
+    const noteRef = push(ref(database, "messages"));
+    await set(noteRef, { text, createdAt: Date.now() });
+    noteInput.value = "";
+    noteCount.textContent = "0 / 500";
+    noteFeedback.textContent = "Notun öğretmene ulaştı. Öğretmen panelinden görebilir.";
+  } catch (error) {
+    console.error(error);
+    noteFeedback.textContent = "Not gönderilemedi. Biraz sonra tekrar dene.";
+  } finally {
+    setNoteFormEnabled(Boolean(user?.isAnonymous));
+  }
 }
 
 function getScores(room) {
@@ -497,6 +598,7 @@ async function loginTeacher(event) {
     }
     user = credential.user;
     setTeacherDashboard(true);
+    subscribeToTeacherMessages();
     setMessage("Öğretmen hesabıyla giriş yapıldı. Oda kodunu yalnızca öğrencilerinle paylaş.", "is-success");
     await restoreRoom();
   } catch (error) {
@@ -508,6 +610,8 @@ async function loginTeacher(event) {
 
 async function logoutTeacher() {
   try {
+    if (unsubscribeMessages) unsubscribeMessages();
+    unsubscribeMessages = null;
     await signOut(auth);
     leaveLocalRoom();
     setTeacherDashboard(false);
@@ -519,12 +623,16 @@ async function logoutTeacher() {
 
 teacherLoginForm?.addEventListener("submit", loginTeacher);
 $("teacher-logout-button")?.addEventListener("click", logoutTeacher);
+noteForm?.addEventListener("submit", submitTeacherNote);
+setNoteFormEnabled(false);
 
 const requiredConfig = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
 const hasFirebaseConfig = requiredConfig.every((key) => typeof firebaseConfig[key] === "string" && firebaseConfig[key].trim() && !firebaseConfig[key].includes("BURAYA"));
 
 if (!hasFirebaseConfig) {
   setFormsEnabled(false);
+  setNoteFormEnabled(false);
+  setTeacherNotesStatus("Firebase bağlantısı kurulamadı.", "is-error");
   setMessage("Yarışma henüz bağlanmadı. Firebase projesi oluşturulup firebase-config.js ayarları girilince etkinleşecek.");
 } else {
   try {
@@ -537,6 +645,7 @@ if (!hasFirebaseConfig) {
       if (auth.currentUser?.email?.toLowerCase() === teacherEmail) {
         user = auth.currentUser;
         setTeacherDashboard(true);
+        subscribeToTeacherMessages();
         setMessage("Öğretmen hesabıyla giriş yapıldı.", "is-success");
         restoreRoom();
       } else {
@@ -547,11 +656,13 @@ if (!hasFirebaseConfig) {
       if (auth.currentUser && !auth.currentUser.isAnonymous) await signOut(auth);
       if (auth.currentUser?.isAnonymous) {
         user = auth.currentUser;
+        setNoteFormEnabled(true);
         setMessage("Yarışma sistemine bağlandın.", "is-success");
         restoreRoom();
       } else {
         signInAnonymously(auth).then((credential) => {
           user = credential.user;
+          setNoteFormEnabled(true);
           setMessage("Yarışma sistemine bağlandın.", "is-success");
           restoreRoom();
         }).catch(showAuthError);
@@ -560,6 +671,7 @@ if (!hasFirebaseConfig) {
   } catch (error) {
     console.error(error);
     setFormsEnabled(false);
+    setNoteFormEnabled(false);
     setMessage("Firebase ayarları okunamadı. firebase-config.js içindeki bilgileri kontrol et.", "is-error");
   }
 }

@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-import { firebaseConfig } from "./firebase-config.js?v=2";
+import { firebaseConfig } from "./firebase-config.js?v=3";
 
 const questions = [
   { id: "g1-1", grade: 1, topic: "Matematik · Sayılar", text: "Ece'nin 4 elması var. 3 elma daha alırsa kaç elması olur?", options: ["6", "7", "8"], answer: 1, explain: "4 elmaya 3 elma ekleriz: 4 + 3 = 7." },
@@ -34,6 +34,10 @@ const questionById = Object.fromEntries(questions.map((question) => [question.id
 const $ = (id) => document.getElementById(id);
 const createForm = $("create-race-form");
 const joinForm = $("join-race-form");
+const teacherPage = document.body.dataset.page === "teacher";
+const teacherLoginForm = $("teacher-login-form");
+const teacherLoginCard = $("teacher-login-card");
+const teacherDashboard = $("teacher-dashboard");
 const message = $("competition-message");
 const livePanel = $("competition-live");
 const hostPanel = $("host-room-panel");
@@ -41,7 +45,9 @@ const participantList = $("participant-list");
 const leaderboardList = $("leaderboard-list");
 
 let database;
+let auth;
 let user;
+const teacherEmail = "fcardak0@gmail.com";
 let activeRoomCode = "";
 let activeRoomRef = null;
 let currentRoom = null;
@@ -56,8 +62,10 @@ function setMessage(text, type = "") {
 }
 
 function setFormsEnabled(enabled) {
-  createForm.querySelector("button[type='submit']").disabled = !enabled;
-  joinForm.querySelector("button[type='submit']").disabled = !enabled;
+  const createButton = createForm?.querySelector("button[type='submit']");
+  const joinButton = joinForm?.querySelector("button[type='submit']");
+  if (createButton) createButton.disabled = !enabled;
+  if (joinButton) joinButton.disabled = !enabled;
 }
 
 function getScores(room) {
@@ -165,8 +173,8 @@ function renderRoom(room) {
 
   livePanel.hidden = false;
   if (isHost) {
-    hostPanel.hidden = false;
-    createForm.hidden = true;
+    if (hostPanel) hostPanel.hidden = false;
+    if (createForm) createForm.hidden = true;
     $("host-room-code").textContent = activeRoomCode;
     const count = Object.keys(room.players || {}).length;
     const status = room.status === "waiting" ? `Sınıf düzeyi: ${room.grade}. sınıf · ${count} öğrenci bekleniyor.`
@@ -181,8 +189,8 @@ function renderRoom(room) {
     $("finish-race-button").hidden = room.status !== "active";
     $("leave-race-button").textContent = "Odayı kapat";
   } else {
-    joinForm.hidden = true;
-    hostPanel.hidden = true;
+    if (joinForm) joinForm.hidden = true;
+    if (hostPanel) hostPanel.hidden = true;
     setMessage(`${room.grade}. sınıf yarışmasına katıldın. Takma adın: ${room.players?.[user.uid]?.nickname || "Kaşif"}`, "is-success");
   }
 
@@ -241,10 +249,10 @@ function leaveLocalRoom() {
   answerPending = false;
   sessionStorage.removeItem("mka-race-room");
   sessionStorage.removeItem("mka-race-host");
-  createForm.hidden = false;
-  joinForm.hidden = false;
-  hostPanel.hidden = true;
-  livePanel.hidden = true;
+  if (createForm) createForm.hidden = false;
+  if (joinForm) joinForm.hidden = false;
+  if (hostPanel) hostPanel.hidden = true;
+  if (livePanel) livePanel.hidden = true;
 }
 
 function makeRoomCode() {
@@ -425,12 +433,77 @@ async function restoreRoom() {
   }
 }
 
-createForm.addEventListener("submit", createRoom);
-joinForm.addEventListener("submit", joinRoom);
-$("start-race-button").addEventListener("click", startRace);
-$("next-race-question").addEventListener("click", nextQuestion);
-$("finish-race-button").addEventListener("click", finishRace);
-$("leave-race-button").addEventListener("click", leaveRoom);
+createForm?.addEventListener("submit", createRoom);
+joinForm?.addEventListener("submit", joinRoom);
+$("start-race-button")?.addEventListener("click", startRace);
+$("next-race-question")?.addEventListener("click", nextQuestion);
+$("finish-race-button")?.addEventListener("click", finishRace);
+$("leave-race-button")?.addEventListener("click", leaveRoom);
+
+function setTeacherDashboard(visible) {
+  if (teacherLoginCard) teacherLoginCard.hidden = visible;
+  if (teacherDashboard) teacherDashboard.hidden = !visible;
+  setFormsEnabled(visible);
+}
+
+function showAuthError(error) {
+  console.error(error);
+  setFormsEnabled(false);
+  const rawCode = error?.code || "auth/unknown-error";
+  const code = rawCode.includes("api-key-not-valid") ? "auth/api-key-not-valid" : rawCode;
+  const details = {
+    "auth/operation-not-allowed": "Firebase Authentication içinde gereken giriş yöntemini etkinleştir.",
+    "auth/unauthorized-domain": "Sitenin alan adını Firebase Authorized domains listesine ekle.",
+    "auth/api-key-not-valid": "Firebase Web App config içindeki apiKey değerini aynen kopyala.",
+    "auth/network-request-failed": "Bağlantıyı ve tarayıcı engelleyicilerini kontrol et.",
+    "auth/invalid-credential": "E-posta veya parola hatalı. Firebase Authentication > Users bölümündeki öğretmen hesabını kontrol et.",
+    "auth/user-not-found": "Bu e-postayla Firebase öğretmen hesabı oluşturulmamış.",
+    "auth/wrong-password": "Öğretmen hesabı parolasını kontrol et."
+  };
+  setMessage(`Firebase giriş hatası: ${code}. ${details[code] || "Firebase ayarlarını kontrol et."}`, "is-error");
+}
+
+async function loginTeacher(event) {
+  event.preventDefault();
+  const email = $("teacher-email").value.trim().toLowerCase();
+  const password = $("teacher-password").value;
+  const submit = teacherLoginForm.querySelector("button[type='submit']");
+  if (email !== teacherEmail) {
+    setMessage("Bu e-posta öğretmen paneli için yetkili değil.", "is-error");
+    return;
+  }
+  submit.disabled = true;
+  try {
+    if (auth.currentUser) await signOut(auth);
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    if (credential.user.email?.toLowerCase() !== teacherEmail) {
+      await signOut(auth);
+      throw new Error("Bu hesap öğretmen paneli için yetkili değil.");
+    }
+    user = credential.user;
+    setTeacherDashboard(true);
+    setMessage("Öğretmen hesabıyla giriş yapıldı. Oda kodunu yalnızca öğrencilerinle paylaş.", "is-success");
+    await restoreRoom();
+  } catch (error) {
+    showAuthError(error);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function logoutTeacher() {
+  try {
+    await signOut(auth);
+    leaveLocalRoom();
+    setTeacherDashboard(false);
+    setMessage("Oturum kapatıldı.");
+  } catch (error) {
+    showAuthError(error);
+  }
+}
+
+teacherLoginForm?.addEventListener("submit", loginTeacher);
+$("teacher-logout-button")?.addEventListener("click", logoutTeacher);
 
 const requiredConfig = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
 const hasFirebaseConfig = requiredConfig.every((key) => typeof firebaseConfig[key] === "string" && firebaseConfig[key].trim() && !firebaseConfig[key].includes("BURAYA"));
@@ -441,30 +514,33 @@ if (!hasFirebaseConfig) {
 } else {
   try {
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+    auth = getAuth(app);
     database = getDatabase(app);
-    if (auth.currentUser) {
-      user = auth.currentUser;
-      setMessage("Yarışma sistemine bağlandın.", "is-success");
-      restoreRoom();
+    await setPersistence(auth, browserSessionPersistence);
+    if (teacherPage) {
+      setTeacherDashboard(false);
+      if (auth.currentUser?.email?.toLowerCase() === teacherEmail) {
+        user = auth.currentUser;
+        setTeacherDashboard(true);
+        setMessage("Öğretmen hesabıyla giriş yapıldı.", "is-success");
+        restoreRoom();
+      } else {
+        if (auth.currentUser) await signOut(auth);
+        setMessage("Oda açmak için öğretmen hesabıyla giriş yap.");
+      }
     } else {
-      signInAnonymously(auth).then((credential) => {
-        user = credential.user;
+      if (auth.currentUser && !auth.currentUser.isAnonymous) await signOut(auth);
+      if (auth.currentUser?.isAnonymous) {
+        user = auth.currentUser;
         setMessage("Yarışma sistemine bağlandın.", "is-success");
         restoreRoom();
-      }).catch((error) => {
-        console.error(error);
-        setFormsEnabled(false);
-        const rawCode = error?.code || "auth/unknown-error";
-        const code = rawCode.includes("api-key-not-valid") ? "auth/api-key-not-valid" : rawCode;
-        const details = {
-          "auth/operation-not-allowed": "Firebase Authentication içinde Anonymous sağlayıcısını kontrol et.",
-          "auth/unauthorized-domain": "Sitenin kullandığı alan adını Authorized domains listesine ekle.",
-          "auth/api-key-not-valid": "Firebase Console > Project settings > General > Your apps bölümünden Web App config içindeki apiKey'i aynen kopyalayıp firebase-config.js dosyasına koy. Bu proje minik-kasif-akademi olmalı.",
-          "auth/network-request-failed": "Bağlantıyı ve tarayıcı engelleyicilerini kontrol et."
-        };
-        setMessage(`Firebase giriş hatası: ${code}. ${details[code] || "Firebase yapılandırmasını kontrol et."}`, "is-error");
-      });
+      } else {
+        signInAnonymously(auth).then((credential) => {
+          user = credential.user;
+          setMessage("Yarışma sistemine bağlandın.", "is-success");
+          restoreRoom();
+        }).catch(showAuthError);
+      }
     }
   } catch (error) {
     console.error(error);

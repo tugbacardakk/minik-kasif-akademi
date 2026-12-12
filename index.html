@@ -121,32 +121,7 @@
           <p class="competition-intro">Öğretmenin bir oda açsın, aynı sınıftaki kaşifler kodla katılsın. Doğru cevaplarla yıldızları topla!</p>
         </div>
 
-        <div class="competition-setup-grid">
-          <article class="competition-card host-card">
-            <div class="competition-card-icon" aria-hidden="true">🧑‍🏫</div>
-            <h3>Öğretmenim: yarışma aç</h3>
-            <p>Bir sınıf düzeyi seç ve öğrencilerinle paylaşacağın oda kodunu oluştur.</p>
-            <form id="create-race-form" class="competition-form">
-              <label for="host-grade">Sınıf düzeyi</label>
-              <select id="host-grade" required>
-                <option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option><option value="4">4. sınıf</option><option value="5">5. sınıf</option>
-              </select>
-              <button class="button button-purple" type="submit">Oda kodu oluştur</button>
-            </form>
-            <div class="host-room-panel" id="host-room-panel" hidden>
-              <p class="room-code-label">Öğrencilerle paylaşacağın kod</p>
-              <p class="room-code" id="host-room-code">--------</p>
-              <p class="room-status" id="host-room-status" aria-live="polite">Öğrenciler bekleniyor…</p>
-              <ul class="participant-list" id="participant-list" aria-label="Odaya katılan öğrenciler"></ul>
-              <div class="host-controls">
-                <button class="button button-orange" id="start-race-button" type="button" disabled>Yarışmayı başlat</button>
-                <button class="button button-purple" id="next-race-question" type="button" hidden>Sonraki soru</button>
-                <button class="button button-orange" id="finish-race-button" type="button" hidden>Yarışmayı bitir</button>
-                <button class="room-link-button" id="leave-race-button" type="button">Odadan ayrıl</button>
-              </div>
-            </div>
-          </article>
-
+        <div class="competition-setup-grid student-only">
           <article class="competition-card student-card">
             <div class="competition-card-icon" aria-hidden="true">🚀</div>
             <h3>Öğrenciyim: yarışmaya katıl</h3>
@@ -164,6 +139,7 @@
             </form>
           </article>
         </div>
+        <p class="teacher-access">Öğretmen misin? <a href="ogretmen.html">Öğretmen paneline giriş yap</a></p>
 
         <p class="competition-message" id="competition-message" role="status" aria-live="polite">Yarışma sistemi hazırlanıyor.</p>
 
@@ -222,6 +198,6 @@
   </main>
 
   <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="#baslangic"><span class="brand-mark" aria-hidden="true">✦</span><span>Minik Kaşif <small>AKADEMİ</small></span></a><p>Merak etmek çok güzel! ⭐</p><a class="back-top" href="#baslangic">Başa dön ↑</a></div></footer>
-  <script type="module" src="competition.js?v=2"></script>
+  <script type="module" src="competition.js?v=3"></script>
 </body>
 </html>

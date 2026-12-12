@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9e9">
+  <title>Öğretmen Paneli | Minik Kaşif Akademi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="teacher">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#baslangic" aria-label="Minik Kaşif Akademi ana sayfa">
+        <span class="brand-mark" aria-hidden="true">✦</span><span>Minik Kaşif <small>AKADEMİ</small></span>
+      </a>
+      <a class="teacher-back-link" href="index.html#yarisma">Öğrenci yarışma sayfasına dön</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="competition-section section teacher-page" aria-labelledby="teacher-title">
+      <div class="container">
+        <div class="competition-heading">
+          <div><p class="eyebrow"><span>✦</span> Öğretmen alanı</p><h1 id="teacher-title">Yarışma <span>paneli</span></h1></div>
+          <p class="competition-intro">Bu panel öğretmen hesabıyla giriş yapıldığında açılır. Oda kodunu öğrencilerinle paylaş.</p>
+        </div>
+
+        <article class="competition-card teacher-login-card" id="teacher-login-card">
+          <div class="competition-card-icon" aria-hidden="true">🧑‍🏫</div>
+          <h2>Öğretmen girişi</h2>
+          <p>Ablanın öğretmen e-postası ve Firebase hesabı parolasıyla giriş yap.</p>
+          <form class="competition-form" id="teacher-login-form">
+            <label for="teacher-email">E-posta</label>
+            <input id="teacher-email" type="email" autocomplete="username" placeholder="öğretmen e-postası" required>
+            <label for="teacher-password">Parola</label>
+            <input id="teacher-password" type="password" autocomplete="current-password" required>
+            <button class="button button-purple" type="submit">Giriş yap</button>
+          </form>
+          <p class="teacher-login-help">Bu giriş bilgilerini öğrencilere verme. Yarışmaya katılmak için öğrenciler ana sayfadaki oda kodunu kullanır.</p>
+        </article>
+
+        <div id="teacher-dashboard" hidden>
+          <div class="teacher-dashboard-heading">
+            <div><h2>Yarışmanı yönet</h2><p>Bir sınıf seç, oda kodunu oluştur ve öğrencilerine ilet.</p></div>
+            <button class="room-link-button" id="teacher-logout-button" type="button">Oturumu kapat</button>
+          </div>
+          <article class="competition-card host-card teacher-room-card">
+            <div class="competition-card-icon" aria-hidden="true">⭐</div>
+            <h3>Yeni yarışma odası</h3>
+            <form id="create-race-form" class="competition-form">
+              <label for="host-grade">Sınıf düzeyi</label>
+              <select id="host-grade" required>
+                <option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option><option value="4">4. sınıf</option><option value="5">5. sınıf</option>
+              </select>
+              <button class="button button-purple" type="submit">Oda kodu oluştur</button>
+            </form>
+            <div class="host-room-panel" id="host-room-panel" hidden>
+              <p class="room-code-label">Öğrencilerinle paylaşacağın kod</p>
+              <p class="room-code" id="host-room-code">--------</p>
+              <p class="room-status" id="host-room-status" aria-live="polite">Öğrenciler bekleniyor…</p>
+              <ul class="participant-list" id="participant-list" aria-label="Odaya katılan öğrenciler"></ul>
+              <div class="host-controls">
+                <button class="button button-orange" id="start-race-button" type="button" disabled>Yarışmayı başlat</button>
+                <button class="button button-purple" id="next-race-question" type="button" hidden>Sonraki soru</button>
+                <button class="button button-orange" id="finish-race-button" type="button" hidden>Yarışmayı bitir</button>
+                <button class="room-link-button" id="leave-race-button" type="button">Odayı kapat</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="competition-message" id="competition-message" role="status" aria-live="polite">Öğretmen girişi bekleniyor.</p>
+        <div class="competition-live" id="competition-live" hidden>
+          <article class="race-question-card">
+            <div class="race-question-top"><span id="race-grade-label">Sınıf</span><span id="race-question-number">Soru</span></div>
+            <p class="race-waiting" id="race-waiting">Öğrenciler odaya katılınca yarışmayı başlat.</p>
+            <div id="race-active-question" hidden>
+              <p class="race-question-topic" id="race-question-topic"></p>
+              <h3 id="race-question-text"></h3>
+              <div class="race-options" id="race-options"></div>
+              <p class="race-answer-feedback" id="race-answer-feedback" aria-live="polite"></p>
+            </div>
+            <div class="race-finished" id="race-finished" hidden><span aria-hidden="true">🏆</span><h3>Yarışma tamamlandı!</h3><p id="race-winner-text"></p></div>
+          </article>
+          <aside class="leaderboard-card" aria-labelledby="leaderboard-title">
+            <div class="leaderboard-heading"><span aria-hidden="true">⭐</span><div><h3 id="leaderboard-title">Canlı yıldız tablosu</h3><p>Puanlar anlık güncellenir</p></div></div>
+            <ol class="leaderboard-list" id="leaderboard-list"></ol>
+          </aside>
+        </div>
+        <p class="competition-privacy-note">Öğrenciler yalnızca takma adla katılır. Oda bittiğinde “Odayı kapat” düğmesine bas.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html#baslangic"><span class="brand-mark" aria-hidden="true">✦</span><span>Minik Kaşif <small>AKADEMİ</small></span></a><p>Öğretmen paneli</p><a class="back-top" href="index.html#yarisma">Yarışma sayfasına dön</a></div></footer>
+  <script type="module" src="competition.js?v=3"></script>
+</body>
+</html>

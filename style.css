@@ -92,3 +92,21 @@ h1, h2, h3 { font-family: var(--display); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 .race-question-topic { display: inline-flex; margin: 20px 0 -14px; padding: 5px 9px; border-radius: 99px; background: #f0ecff; color: #7669bb; font-size: 9px; font-weight: 900; }
 .competition-curriculum-note { max-width: 790px; margin: 9px auto 0; color: #8b8c99; font-size: 9px; line-height: 1.65; text-align: center; }
+.competition-setup-grid.student-only { grid-template-columns: minmax(0, 640px); justify-content: center; }
+.teacher-access { margin: 15px 0 0; color: #85859a; font-size: 10px; text-align: center; }
+.teacher-access a, .teacher-back-link { color: var(--purple-dark); font-weight: 900; }
+.teacher-page.section { min-height: calc(100vh - 150px); padding-top: 66px; }
+.teacher-page h1 { margin: 0; font-size: clamp(38px, 4.8vw, 58px); line-height: 1.05; letter-spacing: -.07em; }
+.teacher-page h1 span { color: var(--purple); }
+.teacher-login-card { max-width: 480px; margin-inline: auto; }
+.teacher-login-card h2 { margin: 0 0 6px; font-size: 20px; }
+.teacher-login-help { margin: 14px 0 0; color: #88899a; font-size: 10px; line-height: 1.6; }
+.teacher-dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 760px; margin: 0 auto 14px; }
+.teacher-dashboard-heading h2 { margin: 0; font-size: 22px; }
+.teacher-dashboard-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+.teacher-room-card { max-width: 760px; margin-inline: auto; }
+.teacher-room-card .competition-form { max-width: 390px; }
+@media (max-width: 700px) {
+  .teacher-dashboard-heading { align-items: flex-start; }
+  .teacher-page.section { padding-top: 45px; }
+}

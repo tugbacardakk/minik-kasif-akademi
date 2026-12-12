@@ -90,3 +90,5 @@ h1, h2, h3 { font-family: var(--display); }
   .footer-inner { min-height: 82px; flex-wrap: wrap; gap: 5px 12px; padding-block: 12px; }.footer-inner p { order: 3; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+.race-question-topic { display: inline-flex; margin: 20px 0 -14px; padding: 5px 9px; border-radius: 99px; background: #f0ecff; color: #7669bb; font-size: 9px; font-weight: 900; }
+.competition-curriculum-note { max-width: 790px; margin: 9px auto 0; color: #8b8c99; font-size: 9px; line-height: 1.65; text-align: center; }

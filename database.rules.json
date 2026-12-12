@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomId": {
+        ".read": "auth !== null",
+        ".write": "auth !== null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || data.child('hostUid').val() === auth.uid)",
+        "players": {
+          "$uid": {
+            ".write": "auth !== null && auth.uid === $uid && root.child('rooms').child($roomId).child('status').val() === 'waiting' && !data.exists()",
+            ".validate": "newData.hasChildren(['nickname', 'joinedAt']) && newData.child('nickname').isString() && newData.child('nickname').val().length >= 2 && newData.child('nickname').val().length <= 18 && newData.child('joinedAt').isNumber()"
+          }
+        },
+        "answers": {
+          "$uid": {
+            "$questionId": {
+              ".write": "auth !== null && auth.uid === $uid && root.child('rooms').child($roomId).child('status').val() === 'active' && root.child('rooms').child($roomId).child('currentQuestionId').val() === $questionId && !data.exists()",
+              ".validate": "newData.hasChildren(['optionIndex', 'answeredAt']) && newData.child('optionIndex').isNumber() && newData.child('optionIndex').val() >= 0 && newData.child('optionIndex').val() <= 2 && newData.child('answeredAt').isNumber()"
+            }
+          }
+        }
+      }
+    }
+  }
+}

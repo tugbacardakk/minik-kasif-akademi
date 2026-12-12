@@ -19,6 +19,7 @@
       </a>
       <nav class="main-nav" aria-label="Ana menü">
         <a href="#oyunlar">Oyunlar</a>
+        <a href="#yarisma">Yarışma</a>
         <a href="#kesifler">Keşifler</a>
         <a class="nav-cta" href="#mesaj">Öğretmenime not <span aria-hidden="true">✉</span></a>
       </nav>
@@ -113,9 +114,87 @@
       </div>
     </section>
 
+    <section class="competition-section section" id="yarisma" aria-labelledby="competition-title">
+      <div class="container">
+        <div class="competition-heading">
+          <div><p class="eyebrow"><span>02</span> Kaşifler yarışıyor</p><h2 id="competition-title">Yıldız yarışına <span>katıl!</span></h2></div>
+          <p class="competition-intro">Öğretmenin bir oda açsın, aynı sınıftaki kaşifler kodla katılsın. Doğru cevaplarla yıldızları topla!</p>
+        </div>
+
+        <div class="competition-setup-grid">
+          <article class="competition-card host-card">
+            <div class="competition-card-icon" aria-hidden="true">🧑‍🏫</div>
+            <h3>Öğretmenim: yarışma aç</h3>
+            <p>Bir sınıf düzeyi seç ve öğrencilerinle paylaşacağın oda kodunu oluştur.</p>
+            <form id="create-race-form" class="competition-form">
+              <label for="host-grade">Sınıf düzeyi</label>
+              <select id="host-grade" required>
+                <option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option><option value="4">4. sınıf</option><option value="5">5. sınıf</option>
+              </select>
+              <button class="button button-purple" type="submit">Oda kodu oluştur</button>
+            </form>
+            <div class="host-room-panel" id="host-room-panel" hidden>
+              <p class="room-code-label">Öğrencilerle paylaşacağın kod</p>
+              <p class="room-code" id="host-room-code">--------</p>
+              <p class="room-status" id="host-room-status" aria-live="polite">Öğrenciler bekleniyor…</p>
+              <ul class="participant-list" id="participant-list" aria-label="Odaya katılan öğrenciler"></ul>
+              <div class="host-controls">
+                <button class="button button-orange" id="start-race-button" type="button" disabled>Yarışmayı başlat</button>
+                <button class="button button-purple" id="next-race-question" type="button" hidden>Sonraki soru</button>
+                <button class="button button-orange" id="finish-race-button" type="button" hidden>Yarışmayı bitir</button>
+                <button class="room-link-button" id="leave-race-button" type="button">Odadan ayrıl</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="competition-card student-card">
+            <div class="competition-card-icon" aria-hidden="true">🚀</div>
+            <h3>Öğrenciyim: yarışmaya katıl</h3>
+            <p>Öğretmeninin verdiği oda kodunu ve sınıf düzeyini gir.</p>
+            <form id="join-race-form" class="competition-form">
+              <label for="student-grade">Sınıf düzeyin</label>
+              <select id="student-grade" required>
+                <option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option><option value="4">4. sınıf</option><option value="5">5. sınıf</option>
+              </select>
+              <label for="student-nickname">Takma adın <small>(Gerçek adını yazma)</small></label>
+              <input id="student-nickname" type="text" minlength="2" maxlength="18" autocomplete="off" placeholder="Örn. Neşeli Kaşif" required>
+              <label for="student-room-code">Öğretmeninin oda kodu</label>
+              <input id="student-room-code" type="text" minlength="6" maxlength="8" autocomplete="off" placeholder="Örn. K7P4M2" required>
+              <button class="button button-orange" type="submit">Yarışmaya katıl</button>
+            </form>
+          </article>
+        </div>
+
+        <p class="competition-message" id="competition-message" role="status" aria-live="polite">Yarışma sistemi hazırlanıyor.</p>
+
+        <div class="competition-live" id="competition-live" hidden>
+          <article class="race-question-card">
+            <div class="race-question-top"><span id="race-grade-label">Sınıf</span><span id="race-question-number">Soru</span></div>
+            <p class="race-waiting" id="race-waiting">Öğretmenin yarışmayı başlatması bekleniyor.</p>
+            <div id="race-active-question" hidden>
+              <h3 id="race-question-text"></h3>
+              <div class="race-options" id="race-options"></div>
+              <p class="race-answer-feedback" id="race-answer-feedback" aria-live="polite"></p>
+            </div>
+            <div class="race-finished" id="race-finished" hidden>
+              <span aria-hidden="true">🏆</span>
+              <h3>Yarışma tamamlandı!</h3>
+              <p id="race-winner-text"></p>
+            </div>
+          </article>
+          <aside class="leaderboard-card" aria-labelledby="leaderboard-title">
+            <div class="leaderboard-heading"><span aria-hidden="true">⭐</span><div><h3 id="leaderboard-title">Canlı yıldız tablosu</h3><p>Puanlar anlık güncellenir</p></div></div>
+            <ol class="leaderboard-list" id="leaderboard-list"></ol>
+          </aside>
+        </div>
+
+        <p class="competition-privacy-note">Yarışmada takma ad kullanılır; gerçek ad, e-posta veya telefon numarası girilmez. Her soruda tek cevap hakkı vardır.</p>
+      </div>
+    </section>
+
     <section class="discovery-section section" id="kesifler" aria-labelledby="discover-title">
       <div class="container discovery-grid">
-        <div class="discovery-copy"><p class="eyebrow"><span>02</span> Kaşif kuralları</p><h2 id="discover-title">Her deneme<br><span>seni geliştirir.</span></h2><p>Yanlış cevap sorun değil! Tekrar dene, ipuçlarını kullan ve öğrendiklerini öğretmeninle paylaş.</p><a class="text-link" href="#mesaj">Öğretmenime not yaz <span aria-hidden="true">↗</span></a></div>
+        <div class="discovery-copy"><p class="eyebrow"><span>03</span> Kaşif kuralları</p><h2 id="discover-title">Her deneme<br><span>seni geliştirir.</span></h2><p>Yanlış cevap sorun değil! Tekrar dene, ipuçlarını kullan ve öğrendiklerini öğretmeninle paylaş.</p><a class="text-link" href="#mesaj">Öğretmenime not yaz <span aria-hidden="true">↗</span></a></div>
         <div class="discovery-list">
           <div class="discovery-item"><span class="discovery-number">01</span><span class="discovery-icon" aria-hidden="true">🧩</span><div><b>Önce düşün</b><small>Soruyu dikkatlice oku.</small></div><span class="discovery-check" aria-hidden="true">✓</span></div>
           <div class="discovery-item"><span class="discovery-number">02</span><span class="discovery-icon" aria-hidden="true">🪄</span><div><b>Sonra dene</b><small>İlk seferde olmazsa yeniden dene.</small></div><span class="discovery-check" aria-hidden="true">✓</span></div>
@@ -126,7 +205,7 @@
 
     <section class="message-section section" id="mesaj" aria-labelledby="message-title">
       <div class="container message-layout">
-        <div class="message-copy"><p class="eyebrow"><span>03</span> Öğretmenime not</p><h2 id="message-title">Aklında bir soru<br><span>mu var?</span></h2><p>Öğretmenine merak ettiğin bir şeyi yaz. Mesajın gönderilmesi için cihazında e-posta uygulaması açılır; öğretmenin adresi siteye eklendiğinde bu alan çalışır.</p><div class="message-doodle" aria-hidden="true">✉️ <span>Bir not bırak!</span></div></div>
+        <div class="message-copy"><p class="eyebrow"><span>04</span> Öğretmenime not</p><h2 id="message-title">Aklında bir soru<br><span>mu var?</span></h2><p>Öğretmenine merak ettiğin bir şeyi yaz. Mesajın gönderilmesi için cihazında e-posta uygulaması açılır; öğretmenin adresi siteye eklendiğinde bu alan çalışır.</p><div class="message-doodle" aria-hidden="true">✉️ <span>Bir not bırak!</span></div></div>
         <div class="message-card">
           <form id="teacher-message-form">
             <label for="teacher-message">Mesajın</label>
@@ -141,5 +220,6 @@
   </main>
 
   <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="#baslangic"><span class="brand-mark" aria-hidden="true">✦</span><span>Minik Kaşif <small>AKADEMİ</small></span></a><p>Merak etmek çok güzel! ⭐</p><a class="back-top" href="#baslangic">Başa dön ↑</a></div></footer>
+  <script type="module" src="competition.js"></script>
 </body>
 </html>
